@@ -52,3 +52,6 @@ releases:
     date: 2026-11-23
     changes:
       - First release.
+    file: eob1-2026.11.1.zip
+    size: 3641105
+    sha256: f85bec424af639d6156ac56371344c675b410e70e47b99b7a379f54b651cafe8

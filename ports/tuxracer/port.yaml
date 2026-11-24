@@ -45,3 +45,6 @@ releases:
     date: 2026-11-24
     changes:
       - First release.
+    file: tuxracer-2026.11.1.zip
+    size: 53063299
+    sha256: 5f879c2cb5b52b5dc8ed7487d89eea67cc434f85d4f022955f5eba62f9a17b6b
