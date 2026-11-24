@@ -1,0 +1,47 @@
+title: Extreme Tux Racer
+catalog: 30
+summary: Slide Tux down snowy mountains, collect herring and race the clock.
+tags: [racing, 3d]
+status: playable
+review: draft
+accent: teal
+added: 2026-11-24
+icon: icon.png
+
+engine:
+  name: Extreme Tux Racer
+  url: https://github.com/jcowgill/extremetuxracer
+  commit: b235e2ddc0e72f327b989fb43f130364bf865db8
+  license: GPL-2.0-or-later
+
+data:
+  kind: included
+  license: GPL-2.0-or-later
+  credit: Tux Racer and Extreme Tux Racer authors
+  license_file: ports/tuxracer/COPYING.txt
+
+controls:
+  - { button: L-stick, action: "Steer, paddle and brake; moves in menus" }
+  - { button: dpad, action: "Steer, paddle and brake; moves in menus" }
+  - { button: A, action: "Jump, hold to charge; confirm in menus" }
+  - { button: B, action: "Brake; back in menus" }
+  - { button: X, action: "Paddle" }
+  - { button: R1, action: "Trick, with a direction in the air" }
+  - { button: L1, action: "Change the view" }
+  - { button: START, action: "Pause; confirm in menus" }
+  - { button: SELECT, action: "Leave the race" }
+
+shots:
+  - { file: shots/title.png, caption: "Main menu" }
+  - { file: shots/race.png, caption: "Bunny Hill" }
+
+licenses:
+  - ports/tuxracer/COPYING.txt
+  - ports/tuxracer/lib/licenses/sfml.md
+  - ports/tuxracer/lib/licenses/gl4es.txt
+
+releases:
+  - version: 2026.11.1
+    date: 2026-11-24
+    changes:
+      - First release.

@@ -1,0 +1,7 @@
+[ENTRY]
+CATEGORY=Ports
+NAME=Extreme Tux Racer
+DESCRIPTION=Extreme Tux Racer (slide Tux down snowy mountains)
+ICON=/home/player/.local/share/icons/tuxracer.png
+COMMAND=/home/player/ports/tuxracer/run.sh
+COLOR=#2ec4b6

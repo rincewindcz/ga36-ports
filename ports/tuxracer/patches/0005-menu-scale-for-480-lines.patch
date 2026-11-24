@@ -1,0 +1,14 @@
+diff --git a/src/winsys.cpp b/src/winsys.cpp
+index c8f79c2..91d15ef 100644
+--- a/src/winsys.cpp
++++ b/src/winsys.cpp
+@@ -72,7 +72,8 @@ std::string CWinsys::GetResName(std::size_t idx) const {
+ }
+ 
+ float CWinsys::CalcScreenScale() const {
+-	if (resolution.height < 768) return 0.78f;
++	// The floor of 0.78 is for 600 lines; smaller screens scale down with their height.
++	if (resolution.height >= 600 && resolution.height < 768) return 0.78f;
+ 	else return (resolution.height / 768.f);
+ }
+ 

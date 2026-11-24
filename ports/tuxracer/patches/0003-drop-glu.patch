@@ -1,0 +1,151 @@
+diff --git a/configure.ac b/configure.ac
+index 13b1c49..485910f 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -78,19 +78,16 @@ PKG_CHECK_MODULES([SFML_GRAPHICS], [sfml-graphics >= 2.4],
+ ],
+ [AC_MSG_ERROR([sfml-graphics not found])])
+ 
+-AC_CHECK_LIB([GLU], [gluBeginCurve],
++AC_CHECK_LIB([OpenGL], [glBegin],
+ [
+-  AC_CHECK_LIB([OpenGL], [glBegin],
++  LIBS="$LIBS -lOpenGL"
++  glfound=true
++],
++[
++  AC_CHECK_LIB([GL], [glBegin],
+   [
+-    LIBS="$LIBS -lOpenGL -lGLU"
++    LIBS="$LIBS -lGL"
+     glfound=true
+-  ],
+-  [
+-    AC_CHECK_LIB([GL], [glBegin],
+-    [
+-      LIBS="$LIBS -lGL -lGLU"
+-      glfound=true
+-    ])
+   ])
+ ])
+ 
+diff --git a/src/ogl.cpp b/src/ogl.cpp
+index d3c90c1..4dc5bdd 100644
+--- a/src/ogl.cpp
++++ b/src/ogl.cpp
+@@ -22,8 +22,8 @@ GNU General Public License for more details.
+ #include "ogl.h"
+ #include "spx.h"
+ #include "winsys.h"
+-#include <GL/glu.h>
+ #include <stack>
++#include <cmath>
+ #include <climits> // INT_MAX
+ 
+ static const struct {
+@@ -47,8 +47,7 @@ static const struct {
+ void check_gl_error() {
+ 	GLenum error = glGetError();
+ 	if (error != GL_NO_ERROR) {
+-		const char* errstr = (const char*)gluErrorString(error);
+-		Message("OpenGL Error: ", errstr ? errstr : "");
++		Message("OpenGL Error: ", Int_StrN(error));
+ 	}
+ }
+ 
+@@ -177,7 +176,9 @@ void Reshape(int w, int h) {
+ 	glMatrixMode(GL_PROJECTION);
+ 	glLoadIdentity();
+ 	double far_clip_dist = param.forward_clip_distance + FAR_CLIP_FUDGE_AMOUNT;
+-	gluPerspective(param.fov, (double)w/h, NEAR_CLIP_DIST, far_clip_dist);
++	double top = NEAR_CLIP_DIST * std::tan(param.fov * M_PI / 360.0);
++	double right = top * w / h;
++	glFrustum(-right, right, -top, top, NEAR_CLIP_DIST, far_clip_dist);
+ 	glMatrixMode(GL_MODELVIEW);
+ }
+ // ====================================================================
+diff --git a/src/tools.cpp b/src/tools.cpp
+index bc39996..73643ee 100644
+--- a/src/tools.cpp
++++ b/src/tools.cpp
+@@ -29,7 +29,6 @@ GNU General Public License for more details.
+ #include "tool_char.h"
+ #include "env.h"
+ #include "winsys.h"
+-#include <GL/glu.h>
+ 
+ CGluCamera GluCamera;
+ 
+@@ -110,7 +109,8 @@ void CGluCamera::Update(float timestep) {
+ 	double xx = distance * std::sin(angle * M_PI / 180);
+ 	double zz = distance * std::sin((90 - angle) * M_PI / 180);
+ 	glLoadIdentity();
+-	gluLookAt(xx, 0, zz, 0, 0, 0, 0, 1, 0);
++	glTranslated(0, 0, -std::hypot(xx, zz));
++	glRotated(-std::atan2(xx, zz) * 180 / M_PI, 0, 1, 0);
+ }
+ 
+ // --------------------------------------------------------------------
+diff --git a/src/tux.cpp b/src/tux.cpp
+index bce100f..e97d6c3 100644
+--- a/src/tux.cpp
++++ b/src/tux.cpp
+@@ -30,8 +30,10 @@ still shaped with spheres.
+ #include "textures.h"
+ #include "course.h"
+ #include "physics.h"
+-#include <GL/glu.h>
+ #include <algorithm>
++#include <cmath>
++#include <map>
++#include <vector>
+ 
+ #define MAX_ARM_ANGLE2 30.0
+ #define MAX_PADDLING_ANGLE2 35.0
+@@ -364,12 +366,40 @@ void CCharShape::CreateMaterial(const std::string& line) {
+ // --------------------------------------------------------------------
+ 
+ void CCharShape::DrawCharSphere(int num_divisions) const {
+-	GLUquadricObj *qobj = gluNewQuadric();
+-	gluQuadricDrawStyle(qobj, GLU_FILL);
+-	gluQuadricOrientation(qobj, GLU_OUTSIDE);
+-	gluQuadricNormals(qobj, GLU_SMOOTH);
+-	gluSphere(qobj, 1.0, (GLint)2.0 * num_divisions, num_divisions);
+-	gluDeleteQuadric(qobj);
++	// Unit sphere as triangles, counterclockwise from outside; its vertices are its normals.
++	static std::map<int, std::vector<GLfloat>> spheres;
++	std::vector<GLfloat>& sphere = spheres[num_divisions];
++	if (sphere.empty()) {
++		const int slices = 2 * num_divisions;
++		const int stacks = num_divisions;
++		auto add = [&sphere, slices, stacks](int stack, int slice) {
++			double rho = M_PI * stack / stacks;
++			double theta = 2.0 * M_PI * slice / slices;
++			sphere.push_back(std::cos(theta) * std::sin(rho));
++			sphere.push_back(std::sin(theta) * std::sin(rho));
++			sphere.push_back(std::cos(rho));
++		};
++		for (int i = 0; i < stacks; i++) {
++			for (int j = 0; j < slices; j++) {
++				add(i, j);
++				add(i + 1, j);
++				add(i + 1, j + 1);
++				add(i, j);
++				add(i + 1, j + 1);
++				add(i, j + 1);
++			}
++		}
++	}
++
++	glPushClientAttrib(GL_CLIENT_VERTEX_ARRAY_BIT);
++	glEnableClientState(GL_VERTEX_ARRAY);
++	glEnableClientState(GL_NORMAL_ARRAY);
++	glDisableClientState(GL_COLOR_ARRAY);
++	glDisableClientState(GL_TEXTURE_COORD_ARRAY);
++	glVertexPointer(3, GL_FLOAT, 0, sphere.data());
++	glNormalPointer(GL_FLOAT, 0, sphere.data());
++	glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(sphere.size() / 3));
++	glPopClientAttrib();
+ }
+ 
+ void CCharShape::DrawNodes(const TCharNode *node) {

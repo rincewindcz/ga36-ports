@@ -1,0 +1,34 @@
+diff --git a/src/states.cpp b/src/states.cpp
+index 5af95b5..4c2dc92 100644
+--- a/src/states.cpp
++++ b/src/states.cpp
+@@ -26,9 +26,19 @@ GNU General Public License for more details.
+ #include "game_config.h"
+ #include <algorithm>
+ #include <cmath>
++#include <csignal>
+ 
+ State::Manager State::manager(Winsys);
+ 
++namespace {
++// A launcher stops the game with SIGTERM; quit as from the menu, which saves players and scores.
++volatile std::sig_atomic_t terminated = 0;
++
++void OnTerminate(int) {
++	terminated = 1;
++}
++}
++
+ namespace {
+ // goodluckOS pad buttons, in evdev order
+ enum PadButton {
+@@ -89,7 +99,8 @@ State::Manager::~Manager() {
+ void State::Manager::Run(State& entranceState) {
+ 	current = &entranceState;
+ 	current->Enter();
+-	while (!quit) {
++	std::signal(SIGTERM, OnTerminate);
++	while (!quit && !terminated) {
+ 		PollEvent();
+ 		if (next)
+ 			EnterNextState();

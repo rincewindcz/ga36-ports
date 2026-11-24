@@ -24,7 +24,8 @@ SYSROOT_DEBS=(libc6 libc6-dev linux-libc-dev libgcc-14-dev libgcc-s1 libstdc++-1
               libboost1.83-dev libboost-filesystem1.83-dev libboost-filesystem1.83.0
               libboost-system1.83-dev libboost-atomic1.83-dev libasio-dev
               libsndfile1-dev libsndfile1 libflac-dev libflac14 libopus-dev libopus0 libmpg123-dev
-              libmp3lame0)
+              libmp3lame0
+              libfreetype-dev libfreetype6 libdrm-dev libdrm2 libgbm-dev libgbm1 libudev-dev libudev1)
 CROSS_FLAGS="--target=arm-linux-gnueabihf --sysroot=$SYSROOT -march=armv7-a -mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard"
 CROSS_CC="clang $CROSS_FLAGS"
 CROSS_CXX="clang++ $CROSS_FLAGS"

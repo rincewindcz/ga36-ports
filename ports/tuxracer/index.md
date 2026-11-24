@@ -1,0 +1,1 @@
+- Settings, players and high scores are in `.config/etr` in the home folder.

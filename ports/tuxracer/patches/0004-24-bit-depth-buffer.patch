@@ -1,0 +1,18 @@
+diff --git a/src/winsys.cpp b/src/winsys.cpp
+index 7c4fd4b..c8f79c2 100644
+--- a/src/winsys.cpp
++++ b/src/winsys.cpp
+@@ -97,10 +97,11 @@ void CWinsys::SetupVideoMode(const TScreenRes& res) {
+ 
+ 	ResetRenderMode();
+ 
++	// EGL takes the depth size as a minimum, and GLES drivers have no 32-bit depth buffer.
+ #ifdef USE_STENCIL_BUFFER
+-	sf::ContextSettings ctx(bpp, 8, 0, 1, 2);
++	sf::ContextSettings ctx(24, 8, 0, 1, 2);
+ #else
+-	sf::ContextSettings ctx(bpp, 0, 0, 1, 2);
++	sf::ContextSettings ctx(24, 0, 0, 1, 2);
+ #endif
+ 	window.create(sf::VideoMode(resolution.width, resolution.height, bpp), WINDOW_TITLE, style, ctx);
+ 	if (param.framerate)

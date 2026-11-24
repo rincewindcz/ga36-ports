@@ -1,0 +1,14 @@
+diff --git a/src/bh.h b/src/bh.h
+index c189901..4fd7a9e 100644
+--- a/src/bh.h
++++ b/src/bh.h
+@@ -68,7 +68,8 @@ GNU General Public License for more details.
+ #	include <pwd.h>
+ #	include <dirent.h>
+ #	include <sys/time.h>
+-#	include <GL/glx.h>
++#	include <GL/gl.h>
++#	include <GL/glext.h>
+ #	define SEP "/"
+ #endif
+ 

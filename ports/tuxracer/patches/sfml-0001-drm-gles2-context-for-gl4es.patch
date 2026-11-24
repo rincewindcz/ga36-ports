@@ -1,0 +1,105 @@
+diff --git a/src/SFML/Window/DRM/DRMContext.cpp b/src/SFML/Window/DRM/DRMContext.cpp
+index a8edee2..48e3baf 100644
+--- a/src/SFML/Window/DRM/DRMContext.cpp
++++ b/src/SFML/Window/DRM/DRMContext.cpp
+@@ -46,6 +46,11 @@
+ #include <glad/egl.h>
+ #endif
+ 
++#if defined(SFML_GL4ES)
++// gl4es (libGL.so.1) runs the OpenGL 1.x calls on a GLES 2 context.
++extern "C" void* gl4es_GetProcAddress(const char* name);
++#endif
++
+ namespace
+ {
+     struct DrmFb
+@@ -489,7 +494,7 @@ namespace
+ 
+             gladLoaderLoadEGL(display);
+ 
+-#if defined(SFML_OPENGL_ES)
++#if defined(SFML_OPENGL_ES) || defined(SFML_GL4ES)
+             if (!eglBindAPI(EGL_OPENGL_ES_API))
+             {
+                 sf::err() << "failed to bind api EGL_OPENGL_ES_API" << std::endl;
+@@ -735,7 +740,11 @@ void DRMContext::createContext(DRMContext* shared)
+ {
+     const EGLint contextVersion[] =
+     {
++#if defined(SFML_GL4ES)
++        EGL_CONTEXT_CLIENT_VERSION, 2,
++#else
+         EGL_CONTEXT_CLIENT_VERSION, 1,
++#endif
+         EGL_NONE
+     };
+ 
+@@ -760,7 +769,12 @@ void DRMContext::createContext(DRMContext* shared)
+ void DRMContext::createSurface(unsigned int width, unsigned int height, bool scanout)
+ {
+     sf::Uint32 flags = GBM_BO_USE_RENDERING;
++#if defined(SFML_GL4ES)
++    // The display blends a framebuffer with alpha over black.
++    uint32_t fmt = GBM_FORMAT_XRGB8888;
++#else
+     uint32_t fmt = GBM_FORMAT_ARGB8888;
++#endif
+ 
+     m_scanOut = scanout;
+     if (m_scanOut)
+@@ -817,10 +831,16 @@ EGLConfig DRMContext::getBestConfig(EGLDisplay display, const ContextSettings& s
+         EGL_BLUE_SIZE, 8,
+         EGL_GREEN_SIZE, 8,
+         EGL_RED_SIZE, 8,
++#if defined(SFML_GL4ES)
++        EGL_ALPHA_SIZE, 0,
++#else
+         EGL_ALPHA_SIZE, 8,
++#endif
+ 
+         EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
+-#if defined(SFML_OPENGL_ES)
++#if defined(SFML_GL4ES)
++        EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
++#elif defined(SFML_OPENGL_ES)
+         EGL_RENDERABLE_TYPE, EGL_OPENGL_ES_BIT,
+ #else
+         EGL_RENDERABLE_TYPE, EGL_OPENGL_BIT,
+@@ -829,10 +849,24 @@ EGLConfig DRMContext::getBestConfig(EGLDisplay display, const ContextSettings& s
+     };
+ 
+     EGLint configCount;
++#if defined(SFML_GL4ES)
++    EGLConfig configs[64];
++
++    // Ask EGL for the configs matching our video settings, take the first one in the surface format
++    eglCheck(eglChooseConfig(display, attributes, configs, 64, &configCount));
++
++    for (EGLint i = 0; i < configCount; ++i)
++    {
++        EGLint visual;
++        if (eglGetConfigAttrib(display, configs[i], EGL_NATIVE_VISUAL_ID, &visual) && visual == GBM_FORMAT_XRGB8888)
++            return configs[i];
++    }
++#else
+     EGLConfig configs[1];
+ 
+     // Ask EGL for the best config matching our video settings
+     eglCheck(eglChooseConfig(display, attributes, configs, 1, &configCount));
++#endif
+ 
+     return configs[0];
+ }
+@@ -862,7 +896,11 @@ void DRMContext::updateSettings()
+ ////////////////////////////////////////////////////////////
+ GlFunctionPointer DRMContext::getFunction(const char* name)
+ {
++#if defined(SFML_GL4ES)
++    return reinterpret_cast<GlFunctionPointer>(gl4es_GetProcAddress(name));
++#else
+     return reinterpret_cast<GlFunctionPointer>(eglGetProcAddress(name));
++#endif
+ }
+ 
+ 

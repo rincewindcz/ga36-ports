@@ -1,0 +1,116 @@
+diff --git a/src/states.cpp b/src/states.cpp
+index 935e9c4..5af95b5 100644
+--- a/src/states.cpp
++++ b/src/states.cpp
+@@ -22,9 +22,65 @@ GNU General Public License for more details.
+ #include "states.h"
+ #include "ogl.h"
+ #include "winsys.h"
++#include "racing.h"
++#include "game_config.h"
++#include <algorithm>
++#include <cmath>
+ 
+ State::Manager State::manager(Winsys);
+ 
++namespace {
++// goodluckOS pad buttons, in evdev order
++enum PadButton {
++	PadB = 0, PadA = 1, PadX = 2, PadY = 3, PadL1 = 4, PadR1 = 5, PadSelect = 8, PadStart = 9,
++	PadUp = 13, PadDown = 14, PadLeft = 15, PadRight = 16
++};
++
++// The key sent for each pressed button and stick axis, released with the same key
++struct PadKeys {
++	sf::Keyboard::Key buttons[sf::Joystick::ButtonCount];
++	sf::Keyboard::Key sticks[2];
++	PadKeys() {
++		std::fill(std::begin(buttons), std::end(buttons), sf::Keyboard::Unknown);
++		std::fill(std::begin(sticks), std::end(sticks), sf::Keyboard::Unknown);
++	}
++} padKeys;
++
++sf::Keyboard::Key NextViewKey() {
++	switch (param.view_mode) {
++		case BEHIND: return sf::Keyboard::Num2;
++		case FOLLOW: return sf::Keyboard::Num1;
++		default: return sf::Keyboard::Num3;
++	}
++}
++
++sf::Keyboard::Key PadKey(unsigned int button, bool racing) {
++	switch (button) {
++		case PadUp: return sf::Keyboard::Up;
++		case PadDown: return sf::Keyboard::Down;
++		case PadLeft: return sf::Keyboard::Left;
++		case PadRight: return sf::Keyboard::Right;
++		case PadA: return racing ? sf::Keyboard::Space : sf::Keyboard::Return;
++		case PadB: return racing ? sf::Keyboard::Down : sf::Keyboard::Escape;
++		case PadX: return racing ? sf::Keyboard::Up : sf::Keyboard::Unknown;
++		case PadL1: return racing ? NextViewKey() : sf::Keyboard::Unknown;
++		case PadR1: return racing ? sf::Keyboard::T : sf::Keyboard::Unknown;
++		case PadStart: return racing ? sf::Keyboard::P : sf::Keyboard::Return;
++		case PadSelect: return sf::Keyboard::Escape;
++		default: return sf::Keyboard::Unknown;
++	}
++}
++
++// Menus get the left stick as arrow keys, with hysteresis.
++sf::Keyboard::Key StickKey(int axis, float value, sf::Keyboard::Key held) {
++	if (held != sf::Keyboard::Unknown && std::abs(value) > 0.3f)
++		return held;
++	if (value < -0.6f) return axis == 0 ? sf::Keyboard::Left : sf::Keyboard::Up;
++	if (value > 0.6f) return axis == 0 ? sf::Keyboard::Right : sf::Keyboard::Down;
++	return sf::Keyboard::Unknown;
++}
++}
++
+ State::Manager::~Manager() {
+ 	if (current)
+ 		current->Exit();
+@@ -87,14 +143,41 @@ void State::Manager::PollEvent() {
+ 				}
+ 
+ 				case sf::Event::JoystickMoved: {
++					if (event.joystickMove.axis != sf::Joystick::X && event.joystickMove.axis != sf::Joystick::Y)
++						break;
++					int axis = event.joystickMove.axis == sf::Joystick::X ? 0 : 1;
+ 					float val = event.joystickMove.position / 100.f;
+-					current->Jaxis(event.joystickMove.axis == sf::Joystick::X ? 0 : 1, val);
++					if (current == &Racing) {
++						current->Jaxis(axis, val);
++						break;
++					}
++					sf::Keyboard::Key held = padKeys.sticks[axis];
++					sf::Keyboard::Key now = StickKey(axis, val, held);
++					if (now == held)
++						break;
++					padKeys.sticks[axis] = now;
++					if (held != sf::Keyboard::Unknown)
++						current->Keyb(held, true, cursor_pos.x, cursor_pos.y);
++					if (now != sf::Keyboard::Unknown)
++						current->Keyb(now, false, cursor_pos.x, cursor_pos.y);
+ 					break;
+ 				}
+-				case sf::Event::JoystickButtonPressed:
+-				case sf::Event::JoystickButtonReleased:
+-					current->Jbutt(event.joystickButton.button, event.type == sf::Event::JoystickButtonPressed);
++				case sf::Event::JoystickButtonPressed: {
++					unsigned int button = event.joystickButton.button;
++					sf::Keyboard::Key padKey = PadKey(button, current == &Racing);
++					padKeys.buttons[button] = padKey;
++					if (padKey != sf::Keyboard::Unknown)
++						current->Keyb(padKey, false, cursor_pos.x, cursor_pos.y);
+ 					break;
++				}
++				case sf::Event::JoystickButtonReleased: {
++					unsigned int button = event.joystickButton.button;
++					sf::Keyboard::Key padKey = padKeys.buttons[button];
++					padKeys.buttons[button] = sf::Keyboard::Unknown;
++					if (padKey != sf::Keyboard::Unknown)
++						current->Keyb(padKey, true, cursor_pos.x, cursor_pos.y);
++					break;
++				}
+ 
+ 				case sf::Event::Resized:
+ 					if (Winsys.resolution.width != event.size.width || Winsys.resolution.height != event.size.height) {
