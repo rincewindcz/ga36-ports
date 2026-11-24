@@ -25,13 +25,18 @@ fetch_commit() {
     fi
 }
 
-# apply_patches DIR PATCH...: applies each patch unless it is already applied
+# apply_patches DIR PATCH...: resets the tracked files of DIR and applies the patches in order,
+# unless the same series is already applied to the same commit (stamp in DIR/.git)
 apply_patches() {
-    local dir=$1 patch
+    local dir=$1 patch stamp
     shift
+    stamp=$({ git -C "$dir" rev-parse HEAD; cat "$@"; } | sha256sum)
+    [[ $(cat "$dir/.git/ga36-patches" 2> /dev/null) == "$stamp" ]] && return
+    git -C "$dir" checkout -q -f HEAD
     for patch in "$@"; do
-        git -C "$dir" apply --reverse --check "$patch" 2> /dev/null || git -C "$dir" apply "$patch"
+        git -C "$dir" apply "$patch"
     done
+    echo "$stamp" > "$dir/.git/ga36-patches"
 }
 
 # fetch_file URL SHA256 DEST: downloads URL to DEST once and verifies it
