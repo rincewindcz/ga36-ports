@@ -4,4 +4,4 @@ NAME=Eye of the Beholder II
 DESCRIPTION=The Legend of Darkmoon, 1991 (ScummVM)
 ICON=/home/player/.local/share/icons/eob2.png
 COMMAND=/home/player/ports/eob2/run.sh
-COLOR=#2ec4b6
+COLOR=#ff5c8a
