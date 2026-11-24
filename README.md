@@ -26,6 +26,7 @@ ship the engine and say where to get the data legally.
 | `lib/gl4es.sh` | gl4es (OpenGL 1.x over GLES 2) |
 | `lib/nblood.sh`, `lib/nblood-*.patch` | NBlood checkout and build shared by Blood and Powerslave |
 | `lib/dxx.sh`, `lib/dxx-*.patch` | DXX-Rebirth checkout and SCons build shared by Descent and Descent 2 |
+| `lib/scummvm.sh`, `lib/scummvm-*.patch` | ScummVM checkout and build (Kyra engine only) shared by Eye of the Beholder 1 and 2 |
 | `tools/package.py` | checks a stage tree against `port.yaml` and packs `build/dist/<id>-<version>.zip` |
 | `tools/drmshot.c`, `padd.c`, `glos.py` | on-device screenshot, virtual pad, serial console client |
 

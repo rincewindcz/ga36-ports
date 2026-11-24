@@ -1,0 +1,7 @@
+[ENTRY]
+CATEGORY=Ports
+NAME=Eye of the Beholder
+DESCRIPTION=SSI's 1991 dungeon crawler (ScummVM)
+ICON=/home/player/.local/share/icons/eob1.png
+COMMAND=/home/player/ports/eob1/run.sh
+COLOR=#ffb020

@@ -1,0 +1,54 @@
+title: Eye of the Beholder II
+catalog: 29
+summary: The Legend of Darkmoon, SSI's 1991 sequel, on ScummVM, with an automap.
+tags: [rpg, dungeon crawler]
+status: playable
+review: draft
+accent: teal
+added: 2026-11-23
+icon: icon.png
+
+engine:
+  name: ScummVM
+  url: https://github.com/scummvm/scummvm
+  commit: 7d2709da5136866589f7602f5f5a7b17de03420e
+  license: GPL-3.0-or-later
+
+data:
+  kind: user
+  sources:
+    - name: GOG, Forgotten Realms The Archives Collection One
+      url: https://www.gog.com/en/game/forgotten_realms_the_archives_collection_one
+      note: The DOS version; the Linux installer is a zip, its files are under data/noarch/data.
+    - name: Original floppies (DOS or Amiga)
+      note: The installed game folder.
+  files:
+    - { from: "All files of the game folder", to: ports/eob2/data/ }
+
+controls:
+  - { button: dpad, action: "Forward, back, turn" }
+  - { button: L2, action: "Step left" }
+  - { button: R2, action: "Step right" }
+  - { button: L-stick, action: "Pointer" }
+  - { button: A, action: "Click" }
+  - { button: B, action: "Right click" }
+  - { button: X, action: "Inventory" }
+  - { button: Y, action: "Switch inventory and character sheet" }
+  - { button: L1, action: "Cast spell" }
+  - { button: R1, action: "Slow pointer while held" }
+  - { button: SELECT, action: "Automap; up and down change the level" }
+  - { button: START, action: "Menu: save, load, options, quit" }
+
+shots:
+  - { file: shots/title.png, caption: "Title screen" }
+  - { file: shots/play.png, caption: "The quick start party in the forest" }
+  - { file: shots/map.png, caption: "The automap" }
+
+licenses:
+  - ports/eob2/LICENSE.txt
+
+releases:
+  - version: 2026.11.1
+    date: 2026-11-23
+    changes:
+      - First release.

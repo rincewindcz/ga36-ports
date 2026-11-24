@@ -1,0 +1,6 @@
+- The automap (Select) is a ScummVM addition: it marks explored squares, doors, switches and items; up and down show other levels. Turn it off in START > Options > Game.
+- On the first start ScummVM offers to import the `EOBDATA*.SAV` files from `data/`; GOG's include a quick start party.
+- Transfer EoB I Party reads the saves of the Eye of the Beholder port; the finished game save is the one meant for it.
+- Hero names and the game's own save descriptions: up and down pick the letter, left and right move, A confirms, B deletes the letter under the cursor.
+- Saving through START needs no name: pick New Save and confirm.
+- Saves, the config and the log are in `ports/eob2`.

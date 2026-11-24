@@ -1,0 +1,6 @@
+- The automap (Select) is a ScummVM addition: it marks explored squares, doors, switches and items; up and down show other levels. Turn it off in START > Options > Game.
+- On the first start ScummVM offers to import `EOBDATA.SAV` from `data/`; with Yes, GOG's ready party is in the first load slot.
+- Hero names and the game's own save descriptions: up and down pick the letter, left and right move, A confirms, B deletes the letter under the cursor.
+- Saving through START needs no name: pick New Save and confirm.
+- START > Options > Game has the other extras: HP bars, AD&D rule fixes, thrown weapon reload.
+- Saves, the config and the log are in `ports/eob1`.

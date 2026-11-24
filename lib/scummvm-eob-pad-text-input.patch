@@ -1,0 +1,132 @@
+diff --git a/engines/kyra/engine/kyra_v1.cpp b/engines/kyra/engine/kyra_v1.cpp
+index 1016080a..a4881457 100644
+--- a/engines/kyra/engine/kyra_v1.cpp
++++ b/engines/kyra/engine/kyra_v1.cpp
+@@ -67,7 +67,7 @@ KyraEngine_v1::KyraEngine_v1(OSystem *system, const GameFlags &flags)
+ 
+ 	_mouseX = _mouseY = 0;
+ 	_transOffsY = 0;
+-	_asciiCodeEvents = _kbEventSkip = false;
++	_asciiCodeEvents = _kbEventSkip = _joyTextInput = false;
+ 
+ 	_configMusic = 0;
+ 	_configSounds = false;
+@@ -476,6 +476,11 @@ void KyraEngine_v1::updateInput() {
+ 			_eventList.push_back(event);
+ 			break;
+ 
++		case Common::EVENT_JOYBUTTON_DOWN:
++			if (_joyTextInput)
++				_eventList.push_back(event);
++			break;
++
+ 		default:
+ 			break;
+ 		}
+diff --git a/engines/kyra/gui/gui_eob.cpp b/engines/kyra/gui/gui_eob.cpp
+index a3ed5e6f..4e365f80 100644
+--- a/engines/kyra/gui/gui_eob.cpp
++++ b/engines/kyra/gui/gui_eob.cpp
+@@ -2931,6 +2931,7 @@ int GUI_EoB::getTextInput(char *dest, int x, int y, int destMaxLen, int textColo
+ 	Common::Keymapper *const mapper = _vm->_eventMan->getKeymapper();
+ 	Common::Keymap *const lolKeymap = mapper->getKeymap(EoBCoreEngine::kKeymapName);
+ 	lolKeymap->setEnabled(false);
++	_vm->_joyTextInput = true;
+ 
+ 	uint8 cursorState = 1;
+ 	char sufx[3] = " \0";
+@@ -2961,9 +2962,13 @@ int GUI_EoB::getTextInput(char *dest, int x, int y, int destMaxLen, int textColo
+ 
+ 	int bytesPerChar = (_vm->_flags.platform == Common::kPlatformFMTowns) ? 2 : 1;
+ 	int in = 0;
++	int padStep = 0;
++	bool padDelete = false;
+ 
+ 	do {
+ 		in = 0;
++		padStep = 0;
++		padDelete = false;
+ 		_keyPressed.reset();
+ 
+ 		while (!in && !_vm->shouldQuit()) {
+@@ -2992,7 +2997,33 @@ int GUI_EoB::getTextInput(char *dest, int x, int y, int destMaxLen, int textColo
+ 			in = checkClickableCharactersSelection();
+ 
+ 			for (Common::List<KyraEngine_v1::Event>::const_iterator evt = _vm->_eventList.begin(); evt != _vm->_eventList.end(); ++evt) {
+-				if (evt->event.type == Common::EVENT_KEYDOWN) {
++				if (evt->event.type == Common::EVENT_JOYBUTTON_DOWN && bytesPerChar == 1) {
++					// Pad text entry: up and down pick the character at the cursor,
++					// left and right move, A confirms, B deletes the character at the cursor.
++					switch (evt->event.joystick.button) {
++					case Common::JOYSTICK_BUTTON_DPAD_UP:
++						padStep = 1;
++						break;
++					case Common::JOYSTICK_BUTTON_DPAD_DOWN:
++						padStep = -1;
++						break;
++					case Common::JOYSTICK_BUTTON_DPAD_LEFT:
++						_keyPressed = Common::KeyState(Common::KEYCODE_LEFT);
++						break;
++					case Common::JOYSTICK_BUTTON_DPAD_RIGHT:
++						_keyPressed = Common::KeyState(Common::KEYCODE_RIGHT);
++						break;
++					case Common::JOYSTICK_BUTTON_A:
++						_keyPressed = Common::KeyState(Common::KEYCODE_RETURN, Common::ASCII_RETURN);
++						break;
++					case Common::JOYSTICK_BUTTON_B:
++						padDelete = true;
++						break;
++					default:
++						break;
++					}
++					in = (padStep || padDelete) ? 1 : _keyPressed.ascii | _keyPressed.keycode;
++				} else if (evt->event.type == Common::EVENT_KEYDOWN) {
+ 					_keyPressed = evt->event.kbd;
+ 					in = _keyPressed.ascii;
+ 
+@@ -3014,7 +3045,24 @@ int GUI_EoB::getTextInput(char *dest, int x, int y, int destMaxLen, int textColo
+ 			_vm->removeInputTop();
+ 		}
+ 
+-		if (_keyPressed.keycode == Common::KEYCODE_BACKSPACE) {
++		if (padStep) {
++			const char *padChars = _textInputForceUppercase ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 " :
++				"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ";
++			const int numChars = strlen(padChars);
++			const char *cur = (pos < len && dest[pos]) ? strchr(padChars, dest[pos]) : nullptr;
++			const int idx = cur ? (cur - padChars + padStep + numChars) % numChars : (padStep > 0 ? 0 : numChars - 2);
++			dest[pos] = padChars[idx];
++			if (pos == len)
++				dest[++len] = 0;
++		} else if (padDelete) {
++			if (pos < len) {
++				memmove(dest + pos, dest + pos + 1, len - pos);
++				len--;
++			} else if (pos > 0) {
++				dest[--len] = 0;
++				pos--;
++			}
++		} else if (_keyPressed.keycode == Common::KEYCODE_BACKSPACE) {
+ 			if (pos > 0 && pos < len ) {
+ 				for (int i = pos; i < len; i++) {
+ 					if (bytesPerChar == 2 && dest[i * bytesPerChar] & 0x80) {
+@@ -3135,6 +3183,7 @@ int GUI_EoB::getTextInput(char *dest, int x, int y, int destMaxLen, int textColo
+ 
+ 	delete[] segaCharBuf;
+ 
++	_vm->_joyTextInput = false;
+ 	lolKeymap->setEnabled(true);
+ 
+ 	return _keyPressed.keycode == Common::KEYCODE_ESCAPE ? -1 : len;
+diff --git a/engines/kyra/kyra_v1.h b/engines/kyra/kyra_v1.h
+index ec0a3007..419e6eaf 100644
+--- a/engines/kyra/kyra_v1.h
++++ b/engines/kyra/kyra_v1.h
+@@ -244,6 +244,7 @@ protected:
+ 	KeyMap _keyMap;
+ 	bool _asciiCodeEvents;
+ 	bool _kbEventSkip;
++	bool _joyTextInput;
+ 
+ 	// config specific
+ 	virtual void registerDefaultSettings();
