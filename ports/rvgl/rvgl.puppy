@@ -1,0 +1,7 @@
+[ENTRY]
+CATEGORY=Ports
+NAME=Re-Volt
+DESCRIPTION=Re-Volt, radio-controlled car racing (RVGL)
+ICON=/home/player/.local/share/icons/rvgl.png
+COMMAND=/home/player/ports/rvgl/run.sh
+COLOR=#ff5c8a

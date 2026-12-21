@@ -1,0 +1,4 @@
+- Races run at about 25 to 30 fps; the menus at 55. A level takes about 10 s to load.
+- Lights, shadows and effects are lowered to fit the Mali-400 shaders; mirrors and environment maps are off.
+- The settings and controls can be changed in Options; they are kept in `ports/rvgl/profiles`.
+- Quit from the main menu.

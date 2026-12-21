@@ -1,0 +1,6 @@
+; Packs load in order and later ones win: the game data, the soundtrack, then
+; the root folder with the RVGL assets. Edits go to the writable "local" pack.
+game_files
+soundtrack
+default
+local *

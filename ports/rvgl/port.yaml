@@ -1,0 +1,66 @@
+title: Re-Volt
+catalog: 33
+summary: Radio-controlled car racing through houses, museums and toy shops, on the RVGL engine.
+tags: [racing, 3d]
+status: playable
+review: draft
+accent: rose
+added: 2026-12-21
+icon: icon.png
+
+engine:
+  name: RVGL 23.1030a1 (prebuilt armhf)
+  url: https://rvgl.org
+  license: CC-BY-NC-SA-4.0
+
+data:
+  kind: user
+  sources:
+    - name: Re-Volt I/O game data
+      url: https://re-volt.io/downloads/game
+      note: "`game_files.zip`, the original game data."
+      mirror:
+        file: game_files-22.0909.zip
+        origin: https://distribute.re-volt.io/packs/game_files.zip
+        size: 57370269
+        sha256: 6ce4033dd436e37fdd37f02991ae5f5c4427a40f58e87a8ff0cb787ebb667f9f
+    - name: Re-Volt I/O soundtrack
+      url: https://re-volt.io/downloads/game
+      note: "`soundtrack.zip`, optional: the music of the Dreamcast version."
+      mirror:
+        file: soundtrack-20.1008.zip
+        origin: https://distribute.re-volt.io/packs/soundtrack.zip
+        size: 108541343
+        sha256: 472259107349e7af549ff859cc7ffcf347f56786e5e63ecf7e1ffa761a152bf8
+  files:
+    - { from: "game_files.zip contents", to: ports/rvgl/packs/game_files/ }
+    - { from: "soundtrack.zip contents (optional)", to: ports/rvgl/packs/soundtrack/ }
+
+controls:
+  - { button: L-stick, action: "Steer" }
+  - { button: dpad, action: "Menus" }
+  - { button: A, action: "Accelerate, confirm" }
+  - { button: B, action: "Reverse and brake, back" }
+  - { button: X, action: "Flip car" }
+  - { button: Y, action: "Reposition" }
+  - { button: R1, action: "Fire pickup" }
+  - { button: L1, action: "Rear view" }
+  - { button: L2, action: "Horn" }
+  - { button: R2, action: "Change camera" }
+  - { button: START, action: "Pause" }
+
+shots:
+  - { file: shots/title.png, caption: "Main menu" }
+  - { file: shots/play.png, caption: "Toys in the Hood 1" }
+
+licenses:
+  - ports/rvgl/licenses/LICENSE.RVGL-redist.txt
+  - ports/rvgl/licenses/LICENSE.openal-soft.txt
+  - ports/rvgl/licenses/LICENSE.enet.txt
+  - ports/rvgl/licenses/LICENSE.unistring.txt
+  - ports/rvgl/lib/licenses/SOURCES.txt
+
+releases:
+  - version: 2026.12.1
+    date: 2026-12-21
+    changes: [First release.]
