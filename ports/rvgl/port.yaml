@@ -64,3 +64,6 @@ releases:
   - version: 2026.12.1
     date: 2026-12-21
     changes: [First release.]
+    file: rvgl-2026.12.1.zip
+    size: 12827790
+    sha256: cc801e8e039a24933263813242d696ad701bab10ccea034eaad5a7ef04e3b15f
