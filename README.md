@@ -82,6 +82,13 @@ data:                     # kind: user
   sources:
     - { name: GOG, url: https://www.gog.com/..., note: "..." }
     - { name: Tyrian 2.1 (freeware), url: https://..., free: true }
+    - name: Re-Volt I/O game data
+      url: https://re-volt.io/downloads/game
+      mirror:             # optional: offered on the page from ga36.genserek.net/dl/<id>/<file>
+        file: game_files-22.0909.zip
+        origin: https://distribute.re-volt.io/packs/game_files.zip   # fetched by the server once
+        size: 57370269
+        sha256: <sha256 of the file>
   files:
     - { from: "DATA/", to: ports/openlara/DATA/ }
   prepare:                # optional

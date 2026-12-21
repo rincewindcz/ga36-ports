@@ -53,6 +53,16 @@ def validate(port_id, meta, problems):
     if data.get("kind") == "user":
         problems.check(data.get("sources"), "port.yaml: data.sources missing for user data")
         problems.check(data.get("files"), "port.yaml: data.files missing for user data")
+        for source in data.get("sources") or []:
+            mirror = source.get("mirror")
+            if mirror is None:
+                continue
+            problems.check(all(key in mirror for key in ("file", "origin", "size", "sha256")),
+                           f"port.yaml: mirror of {source.get('name')} needs file, origin, size and sha256")
+            problems.check(re.fullmatch(r"[0-9a-f]{64}", str(mirror.get("sha256"))),
+                           f"port.yaml: mirror sha256 of {source.get('name')} is not a sha256")
+            problems.check(re.fullmatch(r"[A-Za-z0-9._-]+\.zip", str(mirror.get("file"))),
+                           f"port.yaml: mirror file of {source.get('name')} must be a plain .zip name")
     releases = meta.get("releases") or []
     problems.check(releases and "version" in releases[0] and "date" in releases[0],
                    "port.yaml: the newest release needs version and date")
