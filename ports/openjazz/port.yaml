@@ -1,0 +1,48 @@
+title: Jazz Jackrabbit
+catalog: 34
+summary: Fast platform shooter from 1994 by Epic MegaGames, shareware episode included.
+tags: [action, platformer, 2d]
+status: playable
+review: draft
+accent: green
+added: 2026-12-21
+icon: icon.png
+
+engine:
+  name: OpenJazz
+  url: https://github.com/AlisterT/openjazz
+  commit: a1626f4edd4a7af72c54103021790c56d8ecfced
+  license: GPL-2.0-or-later
+
+data:
+  kind: included
+  license: Shareware, Epic MegaGames license
+  credit: Epic MegaGames
+  license_file: ports/openjazz/shareware/LICENSE.DOC
+
+install:
+  - The shareware episode (v1.3) plays out of the box.
+  - For the full game, copy the files of a DOS Jazz Jackrabbit (for example the GOG Jazz Jackrabbit Collection) into `ports/openjazz/data/`. The launcher uses it once `PANEL.000` is there.
+
+controls:
+  - { button: dpad, action: "Move, up looks up, down crouches" }
+  - { button: L-stick, action: "Move" }
+  - { button: B, action: "Jump, swim up, no" }
+  - { button: A, action: "Fire, confirm, yes" }
+  - { button: Y, action: "Change weapon" }
+  - { button: START, action: "Pause" }
+  - { button: SELECT, action: "Menu, back" }
+
+shots:
+  - { file: shots/title.png }
+  - { file: shots/play.png }
+
+licenses:
+  - ports/openjazz/LICENSE.txt
+  - ports/openjazz/licenses.txt
+
+releases:
+  - version: 2026.12.1
+    date: 2026-12-21
+    changes:
+      - First release.

@@ -1,0 +1,13 @@
+diff --git a/src/main.cpp b/src/main.cpp
+index 71b7fff..4d9e881 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -240,7 +240,7 @@ void startUp (const char *argv0, int pathCount, char *paths[]) {
+ 		// Invalid config - apply defaults
+ 		config.videoWidth = DEFAULT_SCREEN_WIDTH;
+ 		config.videoHeight = DEFAULT_SCREEN_HEIGHT;
+-		config.videoScale = MIN_SCALE;
++		config.videoScale = 2;
+ 		config.scaleMethod = scalerType::None;
+ 
+ 	}

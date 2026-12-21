@@ -1,0 +1,23 @@
+diff --git a/src/io/gfx/video.cpp b/src/io/gfx/video.cpp
+index 18cf378..922384c 100644
+--- a/src/io/gfx/video.cpp
++++ b/src/io/gfx/video.cpp
+@@ -405,6 +405,8 @@ bool Video::reset (int width, int height) {
+ 		LOG_FATAL("Could not create renderer: %s", SDL_GetError());
+ 		return false;
+ 	}
++	// The default draw colour has alpha 0, which KMSDRM shows in the letterbox
++	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+ 
+ 	SDL_SetWindowSize(window, screenW, screenH);
+ 	SDL_SetWindowFullscreen(window, fullscreen? SDL_WINDOW_FULLSCREEN_DESKTOP: 0);
+@@ -495,7 +497,8 @@ bool Video::reset (int width, int height) {
+ 	SDL_RendererInfo info;
+ 	if (SDL_GetRendererInfo(renderer, &info) >= 0) {
+ 		for (Uint32 i = 0; i < info.num_texture_formats; i++) {
+-			if (SDL_ISPIXELFORMAT_PACKED(info.texture_formats[i])) {
++			// No alpha channel: the palette alpha is not always 0xFF, and KMSDRM would blend it
++			if (SDL_ISPIXELFORMAT_PACKED(info.texture_formats[i]) && !SDL_ISPIXELFORMAT_ALPHA(info.texture_formats[i])) {
+ 				format = info.texture_formats[i];
+ 				break;
+ 			}

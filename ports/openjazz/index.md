@@ -1,0 +1,3 @@
+- Pad buttons can be remapped in Setup, Joystick.
+- A full version in `ports/openjazz/data/` is not touched by port updates; the shareware in `shareware/` is.
+- Settings (`openjazz.cfg`) and the log (`openjazz-log.html`) are kept in `ports/openjazz/`.

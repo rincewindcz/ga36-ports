@@ -1,0 +1,7 @@
+[ENTRY]
+CATEGORY=Ports
+NAME=Jazz Jackrabbit
+DESCRIPTION=Platformer from 1994 (OpenJazz)
+ICON=/home/player/.local/share/icons/openjazz.png
+COMMAND=/home/player/ports/openjazz/run.sh
+COLOR=#5bd16e
