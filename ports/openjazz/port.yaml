@@ -46,3 +46,6 @@ releases:
     date: 2026-12-21
     changes:
       - First release.
+    file: openjazz-2026.12.1.zip
+    size: 2129158
+    sha256: 42a80a1f9bf8d1466ba1727b19361c512ed18ec0cf16825e2a12f0ca88739677
