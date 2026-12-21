@@ -1,0 +1,3 @@
+- The game is included: Cave Story 1.0.0.6, freeware by Studio Pixel, with the Aeon Genesis English translation, as libretro distributes it.
+- Saves are kept in `ports/cavestory/saves`; save at the floppy disks in the game.
+- Select+Start quits to the launcher.

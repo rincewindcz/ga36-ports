@@ -1,0 +1,44 @@
+title: Cave Story
+catalog: 32
+summary: Studio Pixel's freeware action platformer, on the NXEngine core in RetroArch.
+tags: [platformer, action]
+status: playable
+review: draft
+accent: blue
+added: 2026-12-21
+icon: icon.png
+
+engine:
+  name: NXEngine (libretro)
+  url: https://github.com/libretro/nxengine-libretro
+  commit: fd1c0686f8b4c0aea9b5addbc077e3ad7da23bb7
+  license: GPL-3.0
+
+data:
+  kind: included
+  license: Freeware
+  credit: Studio Pixel, English translation by Aeon Genesis
+  license_file: ports/cavestory/Readme.txt
+
+controls:
+  - { button: dpad, action: "Move, look up and down, menus" }
+  - { button: L-stick, action: "Move" }
+  - { button: B, action: "Jump, confirm" }
+  - { button: A, action: "Fire, cancel" }
+  - { button: X, action: "Map System" }
+  - { button: L1, action: "Previous weapon" }
+  - { button: R1, action: "Next weapon" }
+  - { button: START, action: "Inventory" }
+  - { button: SELECT, action: "Hold with START to quit" }
+
+shots:
+  - { file: shots/title.png, caption: "Title screen" }
+  - { file: shots/play.png, caption: "First Cave" }
+
+licenses:
+  - ports/cavestory/LICENSE.txt
+
+releases:
+  - version: 2026.12.1
+    date: 2026-12-21
+    changes: [First release.]

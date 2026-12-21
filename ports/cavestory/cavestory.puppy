@@ -1,0 +1,7 @@
+[ENTRY]
+CATEGORY=Ports
+NAME=Cave Story
+DESCRIPTION=Cave Story, freeware platformer by Studio Pixel (NXEngine)
+ICON=/home/player/.local/share/icons/cavestory.png
+COMMAND=/home/player/ports/cavestory/run.sh
+COLOR=#4f8cff
