@@ -1,0 +1,6 @@
+- The game is included: [Lead Haul](https://youdoyoubuddy.itch.io/lead-haul) by YouDoYouBuddy, MIT licensed. The game file comes from PortMaster's port by Fraxinus88, with the audio converted to Ogg.
+- The first goodluckOS port was made by Uzuna_Dev: [ARIDEVO1/glOSports-LeadHaul](https://github.com/ARIDEVO1/glOSports-LeadHaul). This one adds analog movement and look, menus on the d-pad and faster rendering.
+- Runs at 55 fps in levels 1, 2, 3 and Final, 36 to 52 fps in levels 4 and 5. A level loads in about 4 seconds.
+- The menus have no cursor: move between buttons with the d-pad or the left stick. Sliders move with left and right.
+- Resolution scale, volume and aim sensitivity are kept between runs. The fullscreen option is gone, the game always fills the screen.
+- Quit from the main menu, or exit to it from the pause menu first.

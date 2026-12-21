@@ -1,0 +1,7 @@
+[ENTRY]
+CATEGORY=Ports
+NAME=Lead Haul
+DESCRIPTION=Lead Haul, old-school first person shooter
+ICON=/home/player/.local/share/icons/leadhaul.png
+COMMAND=/home/player/ports/leadhaul/run.sh
+COLOR=#2ec4b6
