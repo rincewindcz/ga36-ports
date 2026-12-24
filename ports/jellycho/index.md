@@ -1,0 +1,4 @@
+- The game is included: [Tower of Jellycho](https://rcwnd.itch.io/jellycho), made for LÖVE Jam 2026.
+- Runs at 55 fps, the refresh rate of the panel, also with a tower of about 20 pieces.
+- After a run, enter a name with the d-pad: up and down change the letter, right adds one, B erases. A saves the run, SELECT discards it.
+- Scores and pictures of the towers stay on the console in `ports/jellycho/love`. The online scoreboard of the PC version is not available.

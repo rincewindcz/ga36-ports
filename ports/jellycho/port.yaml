@@ -1,0 +1,44 @@
+title: Tower of Jellycho
+catalog: 35
+summary: Stack wobbly jelly cubes as high as you can before they slide off.
+tags: [arcade, physics, puzzle]
+status: playable
+review: draft
+accent: violet
+added: 2026-12-24
+icon: icon.png
+
+engine:
+  name: LÖVE 11.5 + krabice2D
+  url: https://rcwnd.itch.io/jellycho
+  license: zlib (LÖVE)
+
+data:
+  kind: included
+  license: shared by its author
+  credit: Michal Genserek
+
+controls:
+  - { button: dpad, action: "Move, raise or lower the hook" }
+  - { button: L-stick, action: "Move, raise or lower the hook" }
+  - { button: A, action: "Cut the rope, select" }
+  - { button: B, action: "Rotate the next piece, back" }
+  - { button: X, action: "Rotate the next piece" }
+  - { button: Y, action: "Switch the next special piece" }
+  - { button: L1, action: "Scoreboard: previous page" }
+  - { button: R1, action: "Scoreboard: next page" }
+  - { button: START, action: "Pause" }
+  - { button: SELECT, action: "Scoreboard" }
+
+shots:
+  - { file: shots/title.png }
+  - { file: shots/play.png }
+
+licenses:
+  - ports/jellycho/LICENSE-Fascinate.txt
+
+releases:
+  - version: 2026.12.1
+    date: 2026-12-24
+    changes:
+      - First release.

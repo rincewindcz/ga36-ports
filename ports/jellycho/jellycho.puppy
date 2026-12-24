@@ -1,0 +1,7 @@
+[ENTRY]
+CATEGORY=Ports
+NAME=Tower of Jellycho
+DESCRIPTION=Tower of Jellycho, stack wobbly jelly cubes
+ICON=/home/player/.local/share/icons/jellycho.png
+COMMAND=/home/player/ports/jellycho/run.sh
+COLOR=#9b7bff
