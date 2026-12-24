@@ -42,3 +42,6 @@ releases:
     date: 2026-12-24
     changes:
       - First release.
+    file: jellycho-2026.12.1.zip
+    size: 4421528
+    sha256: 0b4fcce82e1aa8f7980a4bccb0f9e4cb4150bf99ee13aa2a1b7e5e7e8aa2c514
